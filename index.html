@@ -3,20 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>aslom</title>
+<title>For Marie</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Caveat:wght@500;700&display=swap">
 <style>
 :root{
-  --bg:#FFE45C; --bg2:#FFF3A8; --ink:#4A2B00; --pink:#FF6FA5; --pink-d:#D93D7C; --card:#FFFBE0;
+  --bg:#FFEE8C; --bg2:#FFF7BF; --ink:#4A2B00; --pink:#FF6FA5; --pink-d:#D93D7C; --card:#FFFBE0;
+  --stem1:#5DB85C; --stem2:#2F8F46;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){ --bg:#2B2000; --bg2:#3D2E00; --ink:#FFE45C; --pink:#FF7FB0; --pink-d:#FF9CC2; --card:#4A3800; color-scheme:dark; }
-}
-:root[data-theme="dark"]{ --bg:#2B2000; --bg2:#3D2E00; --ink:#FFE45C; --pink:#FF7FB0; --pink-d:#FF9CC2; --card:#4A3800; color-scheme:dark; }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Caveat','Segoe Script','Bradley Hand',cursive;font-weight:500;
+body{margin:0;min-height:100vh;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:'Caveat','Segoe Script','Bradley Hand',cursive;font-weight:500;
   background-image:radial-gradient(circle at 12% 15%,var(--bg2) 0 90px,transparent 91px),radial-gradient(circle at 90% 85%,var(--bg2) 0 150px,transparent 151px)}
 h1{font-family:'Bagel Fat One','Arial Rounded MT Bold',system-ui,sans-serif;font-weight:400;margin:0}
 
@@ -47,7 +44,20 @@ h1{font-family:'Bagel Fat One','Arial Rounded MT Bold',system-ui,sans-serif;font
 @keyframes sway{60%{transform:rotate(6deg)}}
 @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 
-main{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem}
+/* ---------- Background garden ---------- */
+#drift{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+
+.petal{position:absolute;top:-10vh;left:var(--l);font-size:var(--s);line-height:1;opacity:0;visibility:hidden}
+.go .petal{visibility:visible;animation:fall var(--dur) linear var(--delay) infinite}
+@keyframes fall{
+  0%{transform:translate3d(0,0,0) rotate(0);opacity:0}
+  8%{opacity:.85}
+  50%{transform:translate3d(var(--dx),55vh,0) rotate(180deg)}
+  92%{opacity:.85}
+  100%{transform:translate3d(calc(var(--dx) * -.6),112vh,0) rotate(380deg);opacity:0}
+}
+
+main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem}
 .letter{width:min(100%,38rem);background:var(--card);border:4px solid var(--pink);border-radius:1.8rem;padding:clamp(1.4rem,5vw,2.6rem);
   box-shadow:0 10px 0 var(--pink-d);font-size:clamp(1.35rem,4.6vw,1.65rem);line-height:1.4}
 .letter p{margin:0 0 1.1rem;opacity:0}
@@ -70,6 +80,7 @@ main{min-height:100vh;display:flex;align-items:center;justify-content:center;pad
 @media (prefers-reduced-motion:reduce){
   .go .bed span,#gate .env{animation:none}
   .go #flowers h1{animation:none}
+  #drift{display:none}
 }
 </style>
 </head>
@@ -86,6 +97,9 @@ main{min-height:100vh;display:flex;align-items:center;justify-content:center;pad
   <h1>Flowers for you 💛</h1>
   <div class="bed"><span>🌻</span><span>🌷</span><span>🌼</span><span>🌸</span><span>🌻</span><span>🌷</span><span>🌼</span></div>
 </div>
+
+<!-- Falling petals -->
+<div id="drift" aria-hidden="true"></div>
 
 <main>
   <article class="letter">
@@ -107,6 +121,21 @@ main{min-height:100vh;display:flex;align-items:center;justify-content:center;pad
   var bgm = document.getElementById('bgm');
   var btn = document.getElementById('mute');
   var muted = false;
+
+  // Drifting petals / flowers
+  var drift = document.getElementById('drift');
+  var kinds = ['🌸','🌼','🌷','🌻','🌺','💮','🌸','🌼'];
+  for (var i = 0; i < 16; i++) {
+    var s = document.createElement('span');
+    s.className = 'petal';
+    s.textContent = kinds[i % kinds.length];
+    s.style.setProperty('--l', (Math.random() * 96) + '%');
+    s.style.setProperty('--s', (1.2 + Math.random() * 1.6).toFixed(2) + 'rem');
+    s.style.setProperty('--dur', (13 + Math.random() * 11).toFixed(1) + 's');
+    s.style.setProperty('--delay', (Math.random() * 14).toFixed(1) + 's');
+    s.style.setProperty('--dx', (Math.random() * 120 - 60).toFixed(0) + 'px');
+    drift.appendChild(s);
+  }
 
   document.getElementById('open').addEventListener('click', function(){
     bgm.volume = 0.6;
