@@ -85,7 +85,7 @@ h1{font-family:'Bagel Fat One','Arial Rounded MT Bold',system-ui,sans-serif;font
 #rain{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .face{position:absolute;top:-20vh;left:var(--l);width:var(--w);height:var(--w);visibility:hidden;opacity:0}
 .face img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:opacity .35s}
-.face.dim img{opacity:.22}
+.face.dim img{opacity:.12}
 .go .face{visibility:visible;animation:rain var(--dur) linear var(--delay) infinite}
 @keyframes rain{
   0%{transform:translate3d(0,0,0) rotate(-8deg);opacity:0}
@@ -213,18 +213,14 @@ main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:cente
     wrap.style.setProperty('--dx', (Math.random() * 80 - 40).toFixed(0) + 'px');
     rain.appendChild(wrap);
   }
-  // fade a face while it passes over text that is already showing, so it never covers the words
+  // fade a face while it is inside the letter box so it never covers the words
+  var letterBox = document.querySelector('.letter');
   (function checkFaces(){
-    var shown = document.querySelectorAll('.letter p.show');
-    var boxes = [];
-    for (var m = 0; m < shown.length; m++) boxes.push(shown[m].getBoundingClientRect());
+    var L = letterBox.getBoundingClientRect();
     var faces = rain.querySelectorAll('.face');
     for (var k = 0; k < faces.length; k++) {
-      var r = faces[k].getBoundingClientRect(), over = false;
-      for (var n = 0; n < boxes.length && !over; n++) {
-        var L = boxes[n];
-        over = r.right > L.left && r.left < L.right && r.bottom > L.top && r.top < L.bottom;
-      }
+      var r = faces[k].getBoundingClientRect();
+      var over = r.right > L.left && r.left < L.right && r.bottom > L.top && r.top < L.bottom;
       faces[k].classList.toggle('dim', over);
     }
     requestAnimationFrame(checkFaces);
