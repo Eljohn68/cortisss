@@ -82,6 +82,18 @@ h1{font-family:'Bagel Fat One','Arial Rounded MT Bold',system-ui,sans-serif;font
   100%{transform:translate3d(calc(var(--dx) * -.6),112vh,0) rotate(380deg);opacity:0}
 }
 
+/* ---------- Idol faces raining down ---------- */
+#rain{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.face{position:absolute;top:-20vh;left:var(--l);width:var(--w);height:var(--w);border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.18);visibility:hidden;opacity:0}
+.go .face{visibility:visible;animation:rain var(--dur) linear var(--delay) infinite}
+@keyframes rain{
+  0%{transform:translate3d(0,0,0) rotate(-8deg);opacity:0}
+  8%{opacity:.95}
+  50%{transform:translate3d(var(--dx),55vh,0) rotate(8deg)}
+  92%{opacity:.95}
+  100%{transform:translate3d(calc(var(--dx) * -.6),120vh,0) rotate(-8deg);opacity:0}
+}
+
 main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem}
 .letter{width:min(100%,38rem);background:var(--card);border:4px solid var(--pink);border-radius:1.8rem;padding:clamp(1.4rem,5vw,2.6rem);
   box-shadow:0 10px 0 var(--pink-d);font-family:'Nunito','Segoe UI',system-ui,-apple-system,Arial,sans-serif;font-weight:500;font-size:clamp(1.05rem,3.9vw,1.2rem);line-height:1.7}
@@ -104,7 +116,7 @@ main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:cente
   .env,.env .seal{animation:none}
   .burst{display:none}
   .go #flowers h1{animation:none}
-  #drift{display:none}
+  #drift,#rain{display:none}
 }
 </style>
 </head>
@@ -170,6 +182,26 @@ main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:cente
     s.style.setProperty('--delay', (Math.random() * 14).toFixed(1) + 's');
     s.style.setProperty('--dx', (Math.random() * 120 - 60).toFixed(0) + 'px');
     drift.appendChild(s);
+  }
+
+  // Idol faces raining down: put the 5 photos next to this file and list their names here
+  var FACES = ['1.png','2.png','3.png','4.png','5.png'];
+  var rain = document.createElement('div');
+  rain.id = 'rain';
+  rain.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(rain);
+  for (var f = 0; f < 10; f++) {
+    var img = document.createElement('img');
+    img.className = 'face';
+    img.alt = '';
+    img.src = FACES[f % FACES.length];
+    img.onerror = function(){ this.remove(); };
+    img.style.setProperty('--l', ((f / 10) * 90 + Math.random() * 6).toFixed(1) + '%');
+    img.style.setProperty('--w', (3.4 + Math.random() * 1.6).toFixed(2) + 'rem');
+    img.style.setProperty('--dur', (11 + Math.random() * 6).toFixed(1) + 's');
+    img.style.setProperty('--delay', (6 + f * 1.2 + Math.random()).toFixed(1) + 's');
+    img.style.setProperty('--dx', (Math.random() * 80 - 40).toFixed(0) + 'px');
+    rain.appendChild(img);
   }
 
   /* ---------- ASCII bouquet (ported from bouquet.py) ---------- */
