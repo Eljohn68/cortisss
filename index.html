@@ -33,7 +33,6 @@ h1{font-family:'Bagel Fat One','Arial Rounded MT Bold',system-ui,sans-serif;font
 #gate.open h1,#gate.open p{opacity:0}
 #open{all:unset;cursor:pointer;display:block;border-radius:1rem;-webkit-tap-highlight-color:transparent}
 #open:focus-visible{outline:4px solid var(--ink);outline-offset:12px}
-#mute:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 @keyframes bob{50%{transform:translateY(-10px) rotate(-1.2deg)}}
 @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.1)}30%{transform:scale(1)}45%{transform:scale(1.07)}}
 @keyframes snap{30%{transform:scale(1.25) rotate(-8deg)}100%{transform:translateY(16px) scale(.15) rotate(40deg);opacity:0}}
@@ -84,7 +83,9 @@ h1{font-family:'Bagel Fat One','Arial Rounded MT Bold',system-ui,sans-serif;font
 
 /* ---------- Idol faces raining down ---------- */
 #rain{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-.face{position:absolute;top:-20vh;left:var(--l);width:var(--w);height:var(--w);border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.18);visibility:hidden;opacity:0}
+.face{position:absolute;top:-20vh;left:var(--l);width:var(--w);height:var(--w);visibility:hidden;opacity:0}
+.face img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:opacity .35s}
+.face.dim img{opacity:.22}
 .go .face{visibility:visible;animation:rain var(--dur) linear var(--delay) infinite}
 @keyframes rain{
   0%{transform:translate3d(0,0,0) rotate(-8deg);opacity:0}
@@ -107,10 +108,6 @@ main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:cente
 
 /* ASCII bouquet */
 #bouquet{display:block;height:auto;width:min(100%,40rem,calc(62vh * 9 / 7));background:#1b1400;border:4px solid #F2B705;border-radius:1.4rem;box-shadow:0 8px 0 #C98A00}
-
-/* Music toggle */
-#mute{position:fixed;right:max(1rem,env(safe-area-inset-right,0px));bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:20;width:3.2rem;height:3.2rem;border-radius:50%;border:3px solid var(--pink);background:var(--card);font-size:1.5rem;cursor:pointer;display:none}
-.go #mute{display:block}
 
 @media (prefers-reduced-motion:reduce){
   .env,.env .seal{animation:none}
@@ -160,14 +157,25 @@ main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:cente
   </article>
 </main>
 
-<button id="mute" aria-label="Turn music off" title="Music on/off">🔊</button>
-
-<audio id="bgm" src="wave to earth - love. (Clean Inst.).mp3" loop preload="auto"></audio>
+<audio id="bgm" src="wave to earth - love. (Clean Inst.).mp3" preload="auto"></audio>
 <script>
 (function(){
   var bgm = document.getElementById('bgm');
-  var btn = document.getElementById('mute');
   var muted = false;
+
+  // Playlist: songs play in order, then it starts over from the first one.
+  // To add a song, put the file next to index.html and add its name to this list.
+  var TRACKS = ['wave to earth - love. (Clean Inst.).mp3'];
+  var ti = 0, fails = 0;
+  function nextTrack(){
+    ti = (ti + 1) % TRACKS.length;
+    bgm.src = TRACKS[ti];
+    bgm.play().catch(function(){});
+  }
+  bgm.addEventListener('ended', function(){ fails = 0; nextTrack(); });
+  bgm.addEventListener('error', function(){          // skip a missing or misnamed file
+    if (++fails < TRACKS.length) nextTrack();
+  });
 
   // Drifting petals / flowers
   var drift = document.getElementById('drift');
@@ -191,18 +199,36 @@ main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:cente
   rain.setAttribute('aria-hidden', 'true');
   document.body.appendChild(rain);
   for (var f = 0; f < 10; f++) {
+    var wrap = document.createElement('div');
+    wrap.className = 'face';
     var img = document.createElement('img');
-    img.className = 'face';
     img.alt = '';
     img.src = FACES[f % FACES.length];
-    img.onerror = function(){ this.remove(); };
-    img.style.setProperty('--l', ((f / 10) * 90 + Math.random() * 6).toFixed(1) + '%');
-    img.style.setProperty('--w', (3.4 + Math.random() * 1.6).toFixed(2) + 'rem');
-    img.style.setProperty('--dur', (11 + Math.random() * 6).toFixed(1) + 's');
-    img.style.setProperty('--delay', (6 + f * 1.2 + Math.random()).toFixed(1) + 's');
-    img.style.setProperty('--dx', (Math.random() * 80 - 40).toFixed(0) + 'px');
-    rain.appendChild(img);
+    img.onerror = function(){ this.parentNode.remove(); };
+    wrap.appendChild(img);
+    wrap.style.setProperty('--l', ((f / 10) * 90 + Math.random() * 6).toFixed(1) + '%');
+    wrap.style.setProperty('--w', (3.4 + Math.random() * 1.6).toFixed(2) + 'rem');
+    wrap.style.setProperty('--dur', (11 + Math.random() * 6).toFixed(1) + 's');
+    wrap.style.setProperty('--delay', (6 + f * 1.2 + Math.random()).toFixed(1) + 's');
+    wrap.style.setProperty('--dx', (Math.random() * 80 - 40).toFixed(0) + 'px');
+    rain.appendChild(wrap);
   }
+  // fade a face while it passes over text that is already showing, so it never covers the words
+  (function checkFaces(){
+    var shown = document.querySelectorAll('.letter p.show');
+    var boxes = [];
+    for (var m = 0; m < shown.length; m++) boxes.push(shown[m].getBoundingClientRect());
+    var faces = rain.querySelectorAll('.face');
+    for (var k = 0; k < faces.length; k++) {
+      var r = faces[k].getBoundingClientRect(), over = false;
+      for (var n = 0; n < boxes.length && !over; n++) {
+        var L = boxes[n];
+        over = r.right > L.left && r.left < L.right && r.bottom > L.top && r.top < L.bottom;
+      }
+      faces[k].classList.toggle('dim', over);
+    }
+    requestAnimationFrame(checkFaces);
+  })();
 
   /* ---------- ASCII bouquet (ported from bouquet.py) ---------- */
   (function(){
@@ -445,13 +471,6 @@ main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:cente
         ps.forEach(function(p){ io.observe(p); });
       }, 8000);
     }, 3300);
-  });
-
-  btn.addEventListener('click', function(){
-    muted = !muted;
-    if (muted) { bgm.pause(); } else { bgm.play(); }
-    btn.textContent = muted ? '🔇' : '🔊';
-    btn.setAttribute('aria-label', muted ? 'Turn music on' : 'Turn music off');
   });
 
   document.addEventListener('visibilitychange', function(){
